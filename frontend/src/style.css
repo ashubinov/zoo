@@ -32,6 +32,10 @@ nav [aria-current=true] { background: #e4f2e9; color: #12553e; }
 .exit { margin-top: auto; text-align: center; }
 .content { padding: 30px; max-width: 1280px; }
 .scroll { overflow-x: auto; margin: 22px 0; }
+.catalog { table-layout: fixed; min-width: 330px; }
+.catalog.editable { min-width: 660px; }
+.catalog th:last-child, .catalog td:last-child { width: auto; }
+.catalog .empty { color: #536960; text-align: center; padding: 28px 12px; }
 table { border-collapse: collapse; width: 100%; text-align: left; }
 th, td { padding: 12px 18px; font-size: 15px; overflow-wrap: anywhere; min-width: 120px; }
 th { background: #edf2ef; font-weight: 600; }

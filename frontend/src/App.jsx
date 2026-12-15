@@ -3,11 +3,13 @@ import { request } from "./api/client";
 import { roles } from "./components/Field";
 import Login from "./pages/Login";
 import Employees from "./pages/Employees";
+import Animals from "./pages/Animals";
+import Feeds from "./pages/Feeds";
 import "./style.css";
 
 export default function App() {
   const [user, setUser] = useState();
-  const [staff, setStaff] = useState(false);
+  const [page, setPage] = useState("home");
   const [error, setError] = useState("");
   const admin = user?.role === "zootechnician";
   const home = admin ? "График кормления" : "Мои кормления";
@@ -15,7 +17,7 @@ export default function App() {
   function changeUser(person) {
     setUser(person);
     setError("");
-    if (person?.role !== "zootechnician") setStaff(false);
+    if (person?.role !== "zootechnician") setPage("home");
   }
 
   useEffect(() => {
@@ -54,13 +56,20 @@ export default function App() {
     {user === null && <Login onLogin={changeUser} />}
     {user && <div className="layout">
       <nav>
-        {admin && <button aria-current={staff} onClick={() => setStaff(true)}>Сотрудники</button>}
-        <button aria-current={!staff} onClick={() => setStaff(false)}>{home}</button>
+        {admin && <button aria-current={page === "staff"} onClick={() => setPage("staff")}>Сотрудники</button>}
+        <button aria-current={page === "home"} onClick={() => setPage("home")}>{home}</button>
+        {admin && <>
+          <button aria-current={page === "animals"} onClick={() => setPage("animals")}>Животные</button>
+          <button aria-current={page === "feeds"} onClick={() => setPage("feeds")}>Корма</button>
+        </>}
         <button className="secondary exit" onClick={logout}>Выход</button>
         {error && <small role="alert">{error}</small>}
       </nav>
       <main className="content">
-        {admin && staff ? <Employees /> : <h1>{home}</h1>}
+        {page === "home" && <h1>{home}</h1>}
+        {admin && page === "staff" && <Employees />}
+        {admin && page === "animals" && <Animals />}
+        {admin && page === "feeds" && <Feeds />}
       </main>
     </div>}
   </>;

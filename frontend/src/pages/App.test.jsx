@@ -31,6 +31,8 @@ test("A01–A03. Ошибки входа, меню смотрителя и вы�
   click("Войти");
   await screen.findByRole("heading", { name: "Мои кормления" });
   expect(screen.queryByText("Сотрудники")).toBeNull();
+  expect(screen.queryByText("Животные")).toBeNull();
+  expect(screen.queryByText("Корма")).toBeNull();
   click("Выход");
   await screen.findByText("Войти");
   expect(request).toHaveBeenLastCalledWith("/auth/logout", "POST");
@@ -82,4 +84,58 @@ test("A06–A07. Только активному смотрителю досту
   expect(request).toHaveBeenLastCalledWith("/employees/2/deactivate", "POST", undefined);
   expect(screen.queryByText("Редактировать")).toBeNull();
   expect(screen.queryByText("Деактивировать")).toBeNull();
+});
+
+test("B01. Карточка животного, проверка полей, сбой и повторная правка", async () => {
+  const animal = { id: 5, name: "Боня", species: "Слон", enclosure: "В-2" };
+  request.mockResolvedValueOnce(admin).mockResolvedValueOnce([])
+    .mockResolvedValueOnce(animal).mockRejectedValueOnce({ status: 500 })
+    .mockResolvedValueOnce({ ...animal, enclosure: "В-3" });
+  render(<App />);
+  await screen.findByText("Животные");
+  click("Животные");
+  await screen.findByText("Животных пока нет");
+  click("Добавить животное");
+  for (const [label, value] of [["Вид", "Слон"], ["Кличка", "Боня"], ["Вольер", "В-2"]]) {
+    click("Сохранить");
+    expect(screen.getByLabelText(label).getAttribute("aria-invalid")).toBe("true");
+    change(label, value);
+  }
+  click("Сохранить");
+  await screen.findByText("Боня");
+  click("Редактировать");
+  expect(screen.getByLabelText("Вольер").value).toBe("В-2");
+  change("Вольер", "В-3");
+  click("Сохранить");
+  await screen.findByText("Не удалось сохранить запись");
+  expect(screen.getByLabelText("Вольер").value).toBe("В-3");
+  expect(screen.getByText("В-2")).toBeTruthy();
+  click("Сохранить");
+  await screen.findByText("В-3");
+  expect(request).toHaveBeenLastCalledWith("/animals/5", "PUT",
+    { species: "Слон", name: "Боня", enclosure: "В-3" });
+  expect(screen.queryByText("В-2")).toBeNull();
+});
+
+test("B02. Корм с обязательной единицей, без редактирования", async () => {
+  const feed = { name: "Сено", unit: "кг" };
+  request.mockResolvedValueOnce(admin).mockResolvedValueOnce([])
+    .mockResolvedValueOnce({ ...feed, id: 1 });
+  render(<App />);
+  await screen.findByText("Корма");
+  click("Корма");
+  await screen.findByText("Кормов пока нет");
+  click("Добавить корм");
+  change("Название", "  ");
+  click("Сохранить");
+  expect(screen.getAllByText("Заполните поле")).toHaveLength(2);
+  change("Название", "Сено");
+  click("Сохранить");
+  expect(screen.getAllByText("Заполните поле")).toHaveLength(1);
+  change("Единица измерения", "кг");
+  click("Сохранить");
+  await screen.findByText("Сено");
+  expect(request).toHaveBeenLastCalledWith("/feeds", "POST", feed);
+  expect(screen.getByText("кг")).toBeTruthy();
+  expect(screen.queryByText("Редактировать")).toBeNull();
 });

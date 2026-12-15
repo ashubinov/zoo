@@ -8,7 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from backend.core import exceptions
 from backend.core.models.db_helper import engine
-from backend.routers import auth, employee, health
+from backend.routers import animal, auth, employee, feed, health
 
 
 @asynccontextmanager
@@ -23,6 +23,8 @@ app.add_exception_handler(RequestValidationError, exceptions.invalid_input)
 app.add_exception_handler(SQLAlchemyError, exceptions.database_error)
 app.include_router(auth.router)
 app.include_router(employee.router)
+app.include_router(animal.router)
+app.include_router(feed.router)
 app.include_router(health.router)
 
 dist = Path(__file__).parents[1] / "frontend/dist"
