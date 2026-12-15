@@ -1,22 +1,67 @@
 import React, { useEffect, useState } from "react";
+import { request } from "./api/client";
+import { roles } from "./components/Field";
+import Login from "./pages/Login";
+import Employees from "./pages/Employees";
 import "./style.css";
 
 export default function App() {
-  const [state, setState] = useState("pending");
+  const [user, setUser] = useState();
+  const [staff, setStaff] = useState(false);
+  const [error, setError] = useState("");
+  const admin = user?.role === "zootechnician";
+  const home = admin ? "График кормления" : "Мои кормления";
+
+  function changeUser(person) {
+    setUser(person);
+    setError("");
+    if (person?.role !== "zootechnician") setStaff(false);
+  }
+
   useEffect(() => {
-    fetch("/api/health", { signal: AbortSignal.timeout(10000) })
-      .then(response => response.json())
-      .then(data => setState(data.database === "zoo_test" ? "ok" : "error"))
-      .catch(() => setState("error"));
+    const clear = () => changeUser(null);
+    const restore = () => request("/auth/me").then(changeUser).catch(clear);
+    const back = event => { if (event.persisted) restore(); };
+    restore();
+    window.addEventListener("signed-out", clear);
+    window.addEventListener("pageshow", back);
+    return () => {
+      window.removeEventListener("signed-out", clear);
+      window.removeEventListener("pageshow", back);
+    };
   }, []);
-  return <main>
-    <p>ЗООПАРК · ЭТАП 1</p>
-    <h1>График кормления</h1>
-    <div role="status" className={state}>
-      {state === "pending" && "Проверяем подключение…"}
-      {state === "ok" && "Сервер и тестовая база PostgreSQL доступны"}
-      {state === "error" && "Нет связи с сервером или тестовой базой"}
-    </div>
-    <a href="/docs">Описание API стенда →</a>
-  </main>;
+
+  async function logout() {
+    try {
+      await request("/auth/logout", "POST");
+      changeUser(null);
+    } catch {
+      setError("Не удалось выйти. Попробуйте ещё раз.");
+    }
+  }
+
+  return <>
+    <header>
+      <strong><svg viewBox="0 0 32 32" width="30" height="30" fill="currentColor" aria-hidden="true">
+        <ellipse cx="5" cy="12" rx="3.2" ry="4.3" transform="rotate(-24 5 12)" />
+        <ellipse cx="12" cy="7" rx="3.3" ry="4.6" />
+        <ellipse cx="21" cy="7" rx="3.3" ry="4.6" />
+        <ellipse cx="27" cy="12" rx="3.2" ry="4.3" transform="rotate(24 27 12)" />
+        <path d="M5 24C5 21 9 19 11 16Q16 10 21 16C23 19 27 21 27 24Q27 30 20 28Q16 26 12 28Q5 30 5 24" />
+      </svg>График кормления</strong>
+      {user && <span>{roles[user.role]}</span>}
+    </header>
+    {user === null && <Login onLogin={changeUser} />}
+    {user && <div className="layout">
+      <nav>
+        {admin && <button aria-current={staff} onClick={() => setStaff(true)}>Сотрудники</button>}
+        <button aria-current={!staff} onClick={() => setStaff(false)}>{home}</button>
+        <button className="secondary exit" onClick={logout}>Выход</button>
+        {error && <small role="alert">{error}</small>}
+      </nav>
+      <main className="content">
+        {admin && staff ? <Employees /> : <h1>{home}</h1>}
+      </main>
+    </div>}
+  </>;
 }

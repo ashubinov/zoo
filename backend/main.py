@@ -1,13 +1,14 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncConnection
+from sqlalchemy.exc import SQLAlchemyError
 
+from backend.core import exceptions
 from backend.core.models.db_helper import engine
-from backend.dependencies import connection
+from backend.routers import auth, employee, health
 
 
 @asynccontextmanager
@@ -17,12 +18,12 @@ async def lifespan(app):
 
 
 app = FastAPI(title="График кормления", lifespan=lifespan)
+app.add_exception_handler(HTTPException, exceptions.http_error)
+app.add_exception_handler(RequestValidationError, exceptions.invalid_input)
+app.add_exception_handler(SQLAlchemyError, exceptions.database_error)
+app.include_router(auth.router)
+app.include_router(employee.router)
+app.include_router(health.router)
 
-
-@app.get("/api/health")
-async def health(conn: AsyncConnection = Depends(connection)):
-    database = await conn.scalar(text("SELECT current_database()"))
-    return {"database": database}
-
-
-app.mount("/", StaticFiles(directory=Path(__file__).parents[1] / "frontend/dist", html=True))
+dist = Path(__file__).parents[1] / "frontend/dist"
+app.mount("/", StaticFiles(directory=dist, html=True))

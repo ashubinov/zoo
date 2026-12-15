@@ -1,9 +1,58 @@
-body { margin: 0; background: #f3f6f4; color: #19382e; font: 16px/1.5 system-ui, sans-serif; }
-main { margin: 15vh auto; width: min(85%, 34rem); }
-p { font-size: .8rem; font-weight: 650; letter-spacing: .16em; }
-h1 { margin: .25em 0 .8em; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.15; }
-div[role] { padding: 1rem; border: 1px solid #d5e0dc; border-radius: .6rem; background: white; }
-div[role]::before { content: ""; display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; margin-right: .7rem; background: #ad8020; }
-div.ok::before { background: #188452; }
-div.error::before { background: #bb3939; }
-a { display: inline-block; margin-top: 1.4rem; color: #166448; }
+* { box-sizing: border-box; }
+:root { font: 16px/1.45 "Segoe UI", sans-serif; color: #1d312c; background: #f5f7f5; --line: #d7e0da; --green: #17664e; }
+body, h1, h2 { margin: 0; }
+header, header strong, .actions, .bar { display: flex; align-items: center; gap: 12px; }
+header, .bar { justify-content: space-between; flex-wrap: wrap; }
+header { background: white; padding: 16px 28px; border-bottom: 1px solid var(--line); }
+header strong { font-size: 20px; letter-spacing: -.4px; }
+svg, header span { color: var(--green); }
+h1 { font-size: 26px; letter-spacing: -.6px; }
+h2 { font-size: 19px; margin-bottom: 16px; }
+.entry { display: grid; place-items: center; min-height: calc(90vh - 64px); padding: 24px; }
+.card { background: white; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.login { width: min(100%, 400px); box-shadow: 0 10px 32px #1e45350a; }
+.login h1 { text-align: center; padding: 19px; background: #eef4f0; border-bottom: 1px solid var(--line); }
+.fields { display: grid; gap: 18px; }
+.login .fields { padding: 28px 32px 32px; }
+.login button { margin-top: 6px; }
+label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+input, select, button { font: inherit; border-radius: 6px; padding: 10px 15px; }
+input, select { background: white; width: 100%; color: inherit; border: 1px solid #b7c7bf; }
+:focus-visible { outline: 3px solid #62af97; outline-offset: 2px; }
+[aria-invalid=true] { border-color: #bf3535; }
+small { color: #aa2929; display: block; margin-top: 4px; font-size: 14px; }
+button { cursor: pointer; border: none; background: var(--green); color: white; font-weight: 600; }
+button:hover { filter: brightness(.92); }
+button:disabled { opacity: .6; cursor: default; }
+.layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: calc(100dvh - 63px); }
+nav { background: white; border-right: 1px solid var(--line); padding: 24px 12px; display: flex; flex-direction: column; gap: 6px; }
+nav button { background: white; color: #3d514a; text-align: left; }
+nav [aria-current=true] { background: #e4f2e9; color: #12553e; }
+.secondary { background: white; color: #344940; border: 1px solid var(--line); }
+.exit { margin-top: auto; text-align: center; }
+.content { padding: 30px; max-width: 1280px; }
+.scroll { overflow-x: auto; margin: 22px 0; }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th, td { padding: 12px 18px; font-size: 15px; overflow-wrap: anywhere; min-width: 120px; }
+th { background: #edf2ef; font-weight: 600; }
+td { border-top: 1px solid var(--line); }
+th:last-child, td:last-child { width: 1%; min-width: 166px; }
+.link { background: transparent; color: var(--green); padding: 2px 0; }
+.link:hover { text-decoration: underline; }
+.editor { padding: 22px; }
+.editor .fields { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.actions { margin-top: 22px; }
+.row-actions { margin: 0; flex-direction: column; align-items: flex-start; gap: 4px; white-space: nowrap; }
+.link.danger { color: #aa2929; }
+@media (min-width: 1150px) {
+  th:last-child, td:last-child { min-width: 310px; }
+  .row-actions { flex-direction: row; gap: 20px; }
+}
+@media (max-width: 720px) {
+  header, .content { padding: 16px; }
+  .layout { display: block; }
+  nav { padding: 10px; flex-direction: row; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  nav button { font-size: 14px; padding: 8px; }
+  .exit { margin-left: auto; }
+  .login .fields { padding: 22px; }
+}

@@ -1,0 +1,17 @@
+name: zoo-test
+services:
+  db:
+    environment:
+      POSTGRES_DB: zoo_test
+    volumes:
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U zoo -d zoo_test"]
+  app:
+    environment:
+      POSTGRES_DB: zoo_test
+      ZOO_ADMIN_LOGIN: tester
+      ZOO_ADMIN_PASSWORD: zoo-demo-123
+    ports: !override
+      - "127.0.0.1:8011:8000"
