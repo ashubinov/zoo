@@ -1,0 +1,9 @@
+body { margin: 0; background: #f3f6f4; color: #19382e; font: 16px/1.5 system-ui, sans-serif; }
+main { margin: 15vh auto; width: min(85%, 34rem); }
+p { font-size: .8rem; font-weight: 650; letter-spacing: .16em; }
+h1 { margin: .25em 0 .8em; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.15; }
+div[role] { padding: 1rem; border: 1px solid #d5e0dc; border-radius: .6rem; background: white; }
+div[role]::before { content: ""; display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; margin-right: .7rem; background: #ad8020; }
+div.ok::before { background: #188452; }
+div.error::before { background: #bb3939; }
+a { display: inline-block; margin-top: 1.4rem; color: #166448; }
