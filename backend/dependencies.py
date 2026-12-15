@@ -28,3 +28,9 @@ async def current_employee(db: DB, token: Token = None):
 async def zootechnician(employee: Employee = Depends(current_employee)):
     if employee.role != "zootechnician":
         raise HTTPException(403, "Недостаточно прав")
+
+
+async def keeper(employee: Employee = Depends(current_employee)):
+    if employee.role != "keeper":
+        raise HTTPException(403, "Недостаточно прав")
+    return employee

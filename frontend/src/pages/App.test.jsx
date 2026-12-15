@@ -16,10 +16,18 @@ const click = text => fireEvent.click(screen.getByText(text));
 const admin = { id: 1, full_name: "Анна", role: "zootechnician", login: "anna", is_active: true };
 const keeper = { id: 2, full_name: "Иван", login: "ivan", role: "keeper", is_active: true };
 
+function openAdminHome() {
+  request.mockResolvedValueOnce(admin)
+    .mockResolvedValueOnce([]) // Животные
+    .mockResolvedValueOnce([]) // Сотрудники
+    .mockResolvedValueOnce([]); // График
+}
+
 test("A01–A03. Ошибки входа, меню смотрителя и выход", async () => {
   request.mockRejectedValueOnce({ status: 401 })
     .mockRejectedValueOnce({ status: 401, message: "Неверный логин или пароль" })
-    .mockResolvedValueOnce({ role: "keeper" });
+    .mockResolvedValueOnce(keeper)
+    .mockResolvedValueOnce([]);
   render(<App />);
   await screen.findByText("Войти");
   click("Войти");
@@ -30,16 +38,19 @@ test("A01–A03. Ошибки входа, меню смотрителя и вы�
   await screen.findByText("Неверный логин или пароль");
   click("Войти");
   await screen.findByRole("heading", { name: "Мои кормления" });
-  expect(screen.queryByText("Сотрудники")).toBeNull();
-  expect(screen.queryByText("Животные")).toBeNull();
-  expect(screen.queryByText("Корма")).toBeNull();
+  await screen.findByText("На эту дату заданий нет");
+  expect(screen.getByText("История")).toBeTruthy();
+  for (const name of ["Сотрудники", "Животные", "Корма", "Рацион", "График кормления"]) {
+    expect(screen.queryByRole("button", { name })).toBeNull();
+  }
   click("Выход");
   await screen.findByText("Войти");
   expect(request).toHaveBeenLastCalledWith("/auth/logout", "POST");
 });
 
 test("A04–A05. Создание, конфликт логина и правка без пароля", async () => {
-  request.mockResolvedValueOnce(admin).mockResolvedValueOnce([])
+  openAdminHome();
+  request.mockResolvedValueOnce([])
     .mockRejectedValueOnce({ status: 409, message: "Логин уже занят", field: "login" })
     .mockResolvedValueOnce(keeper).mockResolvedValueOnce({ ...keeper, full_name: "Иванов" });
   render(<App />);
@@ -69,7 +80,8 @@ test("A04–A05. Создание, конфликт логина и правка
 });
 
 test("A06–A07. Только активному смотрителю доступны действия в списке", async () => {
-  request.mockResolvedValueOnce(admin).mockResolvedValueOnce([admin, keeper])
+  openAdminHome();
+  request.mockResolvedValueOnce([admin, keeper])
     .mockResolvedValueOnce({ ...keeper, is_active: false });
   vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
   render(<App />);
@@ -78,7 +90,7 @@ test("A06–A07. Только активному смотрителю досту
   await screen.findByText("Иван");
   expect(screen.getAllByText("Редактировать")).toHaveLength(1);
   click("Деактивировать");
-  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenCalledTimes(5);
   click("Деактивировать");
   await screen.findByText("Деактивирована");
   expect(request).toHaveBeenLastCalledWith("/employees/2/deactivate", "POST", undefined);
@@ -88,7 +100,8 @@ test("A06–A07. Только активному смотрителю досту
 
 test("B01. Карточка животного, проверка полей, сбой и повторная правка", async () => {
   const animal = { id: 5, name: "Боня", species: "Слон", enclosure: "В-2" };
-  request.mockResolvedValueOnce(admin).mockResolvedValueOnce([])
+  openAdminHome();
+  request.mockResolvedValueOnce([])
     .mockResolvedValueOnce(animal).mockRejectedValueOnce({ status: 500 })
     .mockResolvedValueOnce({ ...animal, enclosure: "В-3" });
   render(<App />);
@@ -119,7 +132,8 @@ test("B01. Карточка животного, проверка полей, с�
 
 test("B02. Корм с обязательной единицей, без редактирования", async () => {
   const feed = { name: "Сено", unit: "кг" };
-  request.mockResolvedValueOnce(admin).mockResolvedValueOnce([])
+  openAdminHome();
+  request.mockResolvedValueOnce([])
     .mockResolvedValueOnce({ ...feed, id: 1 });
   render(<App />);
   await screen.findByText("Корма");

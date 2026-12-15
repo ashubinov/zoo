@@ -17,10 +17,24 @@ async def invalid_input(request, exc):
         "missing": "Заполните поле",
         "string_too_short": "Заполните поле",
         "value_error": "Заполните поле",
-        "literal_error": "Выберите роль",
+        "literal_error": "Выберите допустимое значение",
         "extra_forbidden": "Недопустимое поле",
     }
-    return error(422, messages.get(issue["type"], "Проверьте значение"), issue["loc"][-1])
+    field = ""
+    for part in issue["loc"][1:]:
+        field += f"[{part}]" if isinstance(part, int) else ("." if field else "") + part
+    message = messages.get(issue["type"], "Проверьте значение")
+    if field == "date":
+        message = "Укажите корректную дату"
+    elif field == "planned_time":
+        message = "Введите время в формате ЧЧ:ММ"
+    elif field == "role" and issue["type"] == "literal_error":
+        message = "Выберите роль"
+    elif field.endswith(".quantity"):
+        message = "Количество должно быть больше нуля"
+    elif field == "items":
+        message = "Добавьте хотя бы один корм"
+    return error(422, message, field or None)
 
 
 async def database_error(request, exc):

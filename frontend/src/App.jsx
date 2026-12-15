@@ -5,6 +5,10 @@ import Login from "./pages/Login";
 import Employees from "./pages/Employees";
 import Animals from "./pages/Animals";
 import Feeds from "./pages/Feeds";
+import Ration from "./pages/Ration";
+import Schedule from "./pages/Schedule";
+import MyTasks from "./pages/MyTasks";
+import History from "./pages/History";
 import "./style.css";
 
 export default function App() {
@@ -61,15 +65,19 @@ export default function App() {
         {admin && <>
           <button aria-current={page === "animals"} onClick={() => setPage("animals")}>Животные</button>
           <button aria-current={page === "feeds"} onClick={() => setPage("feeds")}>Корма</button>
+          <button aria-current={page === "ration"} onClick={() => setPage("ration")}>Рацион</button>
         </>}
+        <button aria-current={page === "history"} onClick={() => setPage("history")}>История</button>
         <button className="secondary exit" onClick={logout}>Выход</button>
         {error && <small role="alert">{error}</small>}
       </nav>
-      <main className="content">
-        {page === "home" && <h1>{home}</h1>}
+      <main className="content" key={user.id}>
+        {page === "home" && (admin ? <Schedule /> : <MyTasks />)}
+        {page === "history" && <History />}
         {admin && page === "staff" && <Employees />}
         {admin && page === "animals" && <Animals />}
         {admin && page === "feeds" && <Feeds />}
+        {admin && page === "ration" && <Ration />}
       </main>
     </div>}
   </>;
