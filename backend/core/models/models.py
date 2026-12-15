@@ -1,5 +1,7 @@
-from sqlalchemy import CheckConstraint, ForeignKey, true
-from sqlalchemy.orm import Mapped, mapped_column
+from decimal import Decimal
+
+from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint, true
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.core.models.base import Base
 
@@ -40,3 +42,24 @@ class Feed(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
     unit: Mapped[str]
+
+
+class Ration(Base):
+    __tablename__ = "ration"
+    __table_args__ = (UniqueConstraint("id", "animal_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    animal_id: Mapped[int] = mapped_column(ForeignKey("animal.id"))
+    items: Mapped[list["Ingredient"]] = relationship(
+        lazy="selectin", order_by="Ingredient.id", cascade="all, delete-orphan"
+    )
+
+
+class Ingredient(Base):
+    __tablename__ = "ingredient"
+    __table_args__ = (CheckConstraint("quantity > 0", name="positive_quantity"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ration_id: Mapped[int] = mapped_column(ForeignKey("ration.id"))
+    feed_id: Mapped[int] = mapped_column(ForeignKey("feed.id"))
+    quantity: Mapped[Decimal]

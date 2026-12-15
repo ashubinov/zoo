@@ -20,7 +20,15 @@ async def invalid_input(request, exc):
         "literal_error": "Выберите роль",
         "extra_forbidden": "Недопустимое поле",
     }
-    return error(422, messages.get(issue["type"], "Проверьте значение"), issue["loc"][-1])
+    field = ""
+    for part in issue["loc"][1:]:
+        field += f"[{part}]" if isinstance(part, int) else ("." if field else "") + part
+    message = messages.get(issue["type"], "Проверьте значение")
+    if field.endswith(".quantity"):
+        message = "Количество должно быть больше нуля"
+    elif field == "items":
+        message = "Добавьте хотя бы один корм"
+    return error(422, message, field or None)
 
 
 async def database_error(request, exc):

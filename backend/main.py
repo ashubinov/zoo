@@ -8,7 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from backend.core import exceptions
 from backend.core.models.db_helper import engine
-from backend.routers import animal, auth, employee, feed, health
+from backend.routers import animal, auth, employee, feed, health, ration
 
 
 @asynccontextmanager
@@ -25,6 +25,7 @@ app.include_router(auth.router)
 app.include_router(employee.router)
 app.include_router(animal.router)
 app.include_router(feed.router)
+app.include_router(ration.router)
 app.include_router(health.router)
 
 dist = Path(__file__).parents[1] / "frontend/dist"

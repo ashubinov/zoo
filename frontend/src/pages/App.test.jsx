@@ -33,6 +33,7 @@ test("A01–A03. Ошибки входа, меню смотрителя и вы�
   expect(screen.queryByText("Сотрудники")).toBeNull();
   expect(screen.queryByText("Животные")).toBeNull();
   expect(screen.queryByText("Корма")).toBeNull();
+  expect(screen.queryByText("Рацион")).toBeNull();
   click("Выход");
   await screen.findByText("Войти");
   expect(request).toHaveBeenLastCalledWith("/auth/logout", "POST");

@@ -48,6 +48,22 @@ th:last-child, td:last-child { width: 1%; min-width: 166px; }
 .actions { margin-top: 22px; }
 .row-actions { margin: 0; flex-direction: column; align-items: flex-start; gap: 4px; white-space: nowrap; }
 .link.danger { color: #aa2929; }
+.ration-selectors, .ingredient { display: grid; gap: 16px; }
+.ration-selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 22px 0; }
+.ingredient {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(55px, .5fr) 75px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.ingredient .unit, .ingredient button { margin-top: 26px; align-self: start; line-height: 45px; overflow-wrap: anywhere; }
+.ingredient button { padding: 0; }
+.ration .bar { padding-top: 20px; border-top: 1px solid var(--line); }
+.notice { color: var(--green); }
+@media (max-width: 860px) {
+  .ration-selectors { grid-template-columns: 1fr; }
+  .ingredient { grid-template-columns: minmax(0, 1fr) 50px 68px; gap: 10px; }
+  .ingredient > div:first-child { grid-column: 1 / -1; }
+}
 @media (min-width: 1150px) {
   th:last-child, td:last-child { min-width: 310px; }
   .row-actions { flex-direction: row; gap: 20px; }
