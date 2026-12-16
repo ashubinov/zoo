@@ -4,6 +4,8 @@
 !tests/
 !alembic/
 !alembic.ini
+backups/
+**/*.dump
 **/__pycache__
 **/.pytest_cache
 frontend/node_modules

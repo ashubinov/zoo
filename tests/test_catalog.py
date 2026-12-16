@@ -49,6 +49,16 @@ async def test_b01_animal(client):
     assert (await client.get("/api/animals")).json() == before + [expected]
 
 
+async def test_b01_b02_reject_nul_before_database_write(client):
+    await login(client)
+    for path, data, field in [("/api/animals", animal, "name"), ("/api/feeds", feed, "unit")]:
+        before = (await client.get(path)).json()
+        response = await client.post(path, json={**data, field: "а\x00б"})
+        assert response.status_code == 422
+        assert response.json() == {"field": field, "message": "Удалите нулевой символ из поля"}
+        assert (await client.get(path)).json() == before
+
+
 async def test_b02_feed(client):
     await login(client)
     before = (await client.get("/api/feeds")).json()

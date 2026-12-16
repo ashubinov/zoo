@@ -130,6 +130,23 @@ test("B01. Карточка животного, проверка полей, с�
   expect(screen.queryByText("В-2")).toBeNull();
 });
 
+test("B01. Нулевой символ в кличке отклоняется до отправки", async () => {
+  openAdminHome();
+  request.mockResolvedValueOnce([]);
+  render(<App />);
+  await screen.findByText("Животные");
+  click("Животные");
+  await screen.findByText("Животных пока нет");
+  click("Добавить животное");
+  change("Вид", "Слон");
+  change("Кличка", "Бо\0ня");
+  change("Вольер", "В-2");
+  click("Сохранить");
+  expect(screen.getByText("Удалите нулевой символ из поля")).toBeTruthy();
+  expect(screen.getByLabelText("Кличка").getAttribute("aria-invalid")).toBe("true");
+  expect(request).toHaveBeenLastCalledWith("/animals");
+});
+
 test("B02. Корм с обязательной единицей, без редактирования", async () => {
   const feed = { name: "Сено", unit: "кг" };
   openAdminHome();

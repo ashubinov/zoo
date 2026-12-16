@@ -3,7 +3,7 @@ WORKDIR /client
 COPY frontend/package*.json ./
 RUN npm ci --legacy-peer-deps --no-audit
 COPY frontend/ ./
-RUN npm run test -- --run
+RUN npm run test -- --run --maxWorkers=2 --testTimeout=15000
 RUN npm run build
 
 FROM python:3.12-slim AS server

@@ -14,4 +14,4 @@ services:
       ZOO_ADMIN_LOGIN: tester
       ZOO_ADMIN_PASSWORD: zoo-demo-123
     ports: !override
-      - "127.0.0.1:8011:8000"
+      - "127.0.0.1:${ZOO_TEST_PORT:-8011}:8000"

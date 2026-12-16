@@ -3,9 +3,12 @@ import React from "react";
 export const roles = { zootechnician: "Зоотехник", keeper: "Смотритель" };
 
 export function required(data) {
-  return Object.fromEntries(Object.keys(data)
-    .filter(key => !data[key].trim())
-    .map(key => [key, "Заполните поле"]));
+  const errors = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (!value.trim()) errors[key] = "Заполните поле";
+    else if (key !== "password" && value.includes("\0")) errors[key] = "Удалите нулевой символ из поля";
+  }
+  return errors;
 }
 
 export default function Field({ label, name, error, value, ...props }) {

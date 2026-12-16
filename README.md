@@ -1,6 +1,17 @@
 # Zoo · График кормления
 
-В И5 зоотехник управляет сотрудниками, животными, кормами и рационами, составляет общий график кормления. Смотритель видит собственные задания и отмечает их выполнение. В истории по животному зоотехник видит все выполненные кормления, смотритель — только свои.
+Внутреннее приложение зоопарка. Зоотехник управляет сотрудниками, животными, кормами и рационами, составляет общий график кормления. Смотритель видит собственные задания и отмечает их выполнение. В истории по животному зоотехник видит все выполненные кормления, смотритель — только свои.
+
+## Документация И6
+
+| Что требуется | Документ |
+|---|---|
+| Инструменты, структура кода, соответствие эскизу и упрощения | [Реализация](docs/IMPLEMENTATION.md) и [архитектура и API](docs/ARCHITECTURE.md) |
+| Правила работы и восемь экранов | [Требования](docs/REQUIREMENTS.md) и [UserFlow](docs/USERFLOW.md) |
+| Функции, успешные, ошибочные и граничные сценарии | [План тестирования](docs/TESTS.md) |
+| Ожидаемые и фактические результаты, статусы и исправления | [Отчёт об испытаниях](docs/I6.md) |
+| Подготовка данных, резервная копия и проверка восстановления | [Инструкция F01–F03](docs/BACKUP.md) |
+| Демонстрация и решение владельца | [Сценарий и акт](docs/ACCEPTANCE.md) |
 
 ## Запуск
 
@@ -10,14 +21,17 @@
 - `ZOO_ADMIN_LOGIN` — логин первого зоотехника, по умолчанию `admin`.
 - `ZOO_ADMIN_PASSWORD` — отдельный непустой пароль первого зоотехника.
 - `ZOO_PORT` — порт приложения, по умолчанию 8010.
+- `ZOO_TEST_PORT` — необязательный порт временного стенда, по умолчанию 8011.
+
+Зависимости устанавливает [Dockerfile](backend/Dockerfile). На этапе клиента Node 20 выполняет `npm ci --legacy-peer-deps --no-audit` по [package-lock.json](frontend/package-lock.json), затем Vitest и Vite. В серверном образе Python 3.12 выполняет `pip install --no-cache-dir -r backend/requirements.txt`. FastAPI раздаёт собранный клиент и API на одном порту. Локальная установка Node, Python и PostgreSQL не требуется.
 
 ```powershell
-docker compose up --build -d
+docker compose up --build -d --wait --wait-timeout 120
 docker compose ps
 Invoke-RestMethod http://127.0.0.1:8010/api/health
 ```
 
-Дождитесь ответа `zoo`. Откройте [приложение](http://127.0.0.1:8010/) и войдите с данными из `.env`. Если поменяли порт, замените 8010 в адресах. Сборка устанавливает зависимости Python 3.12 и Node 20, запускает Vitest и собирает React через Vite. При старте сервер применяет миграции и создаёт первого сотрудника только в пустой таблице. Последующие изменения пароля в `.env` не переопределяют существующую запись.
+Ответ должен содержать `{"database":"zoo"}`. Откройте [приложение](http://127.0.0.1:8010/) и войдите с данными из `.env`. Если поменяли порт, замените 8010 в адресах. При старте сервер применяет миграции и создаёт первого сотрудника только в пустой таблице. Последующие изменения пароля в `.env` не переопределяют существующую запись. Параметр `--wait` ждёт готовности БД и API. Если запуск прервался, проверьте `docker compose logs --tail 60 app db`.
 
 PostgreSQL 16 хранит данные в томе `zoo_data`. Остановка через `docker compose stop app db`, повторный запуск через `docker compose up -d`. Не удаляйте том, если нужны данные.
 
@@ -32,7 +46,7 @@ PostgreSQL 16 хранит данные в томе `zoo_data`. Остановк
 
 1. Войдите зоотехником. В разделе «Животные» нажмите «Добавить животное». Введите вид «Слон», кличку «Боня» и вольер «В-2». Сохраните, затем через «Редактировать» измените вольер на «В-3».
 2. В разделе «Корма» добавьте «Сено» с единицей «кг». Единица измерения задаётся текстом. Все поля в обоих справочниках обязательны.
-3. Выйдите и войдите повторно. Проверьте обновлённый вольер и корм. У смотрителя в меню нет управления справочниками. Для будущей истории ему доступно чтение списка животных через API.
+3. Выйдите и войдите повторно. Проверьте обновлённый вольер и корм. У смотрителя в меню нет управления справочниками. Для выбора животного в истории ему доступно чтение списка животных через API.
 
 ## Проверка И3
 
@@ -62,6 +76,8 @@ PostgreSQL 16 хранит данные в томе `zoo_data`. Остановк
 5. Войдите зоотехником. В графике выберите дату и статус «Выполнено», нажмите «Применить». У выполненных строк нет кнопки редактирования. В истории Бони видны обе записи с фактическим временем. Правка исходного рациона не меняет состав в истории.
 
 ## База и API
+
+В И6 схема БД не менялась. `GET /api/health` возвращает имя подключённой базы. Сервер отклоняет нулевой символ U+0000 в полях справочников с кодом 422 и указывает поле для исправления.
 
 [Модели SQLAlchemy](backend/core/models/models.py) и [первая миграция](alembic/versions/c10648798c5d_create_employees_and_sessions.py) описывают таблицы employee и auth_session. [Вторая миграция](alembic/versions/8c695f48a550_add_employee_is_active.py) добавляет is_active со значением true для существующих записей. [Миграция И2](alembic/versions/009f85d7f4d9_create_animals_and_feeds.py) создаёт таблицы animal и feed. [Миграция И3](alembic/versions/08a9bd398c2f_create_rations_and_ingredients.py) добавляет ration и ingredient. При переходе с И1 или И2 достаточно запустить обычную сборку с прежним файлом `.env` и томом БД.
 
@@ -127,12 +143,14 @@ docker compose exec -T app alembic check
 
 ## Тесты
 
+Если на 8011 уже есть нужные данные, пропустите этот блок команд и перейдите к [изолированной проверке И6](docs/BACKUP.md). Пересоздание или остановка тестовой БД приведёт к потере данных на этом стенде.
+
 Отдельный проект Compose использует временную PostgreSQL `zoo_test` и [порт 8011](http://127.0.0.1:8011/). Данные для тестового входа заданы в [compose.test.yml](compose.test.yml). Остановка или пересоздание контейнера БД очищает её. Для пересборки только приложения на запущенном стенде используйте `docker compose -f docker-compose.yml -f compose.test.yml up --build --no-deps -d app`. Не вводите на тестовом стенде реальные данные.
 
 Если файла `.env` нет, для нового тестового стенда откройте отдельное окно PowerShell и задайте временный пароль командой `$env:POSTGRES_PASSWORD = (New-Guid).ToString()`. Выполняйте остальные команды тестового стенда в том же окне. Последняя команда останавливает стенд и очищает тестовые данные.
 
 ```powershell
-docker compose -f docker-compose.yml -f compose.test.yml up --build -d
+docker compose -f docker-compose.yml -f compose.test.yml up --build -d --wait --wait-timeout 120
 docker compose -f docker-compose.yml -f compose.test.yml exec -T app alembic check
 docker compose -f docker-compose.yml -f compose.test.yml exec -T app python -m pytest -q tests/test_task.py -k test_d
 docker compose -f docker-compose.yml -f compose.test.yml exec -T app python -m pytest -q tests/test_task.py tests/test_concurrent_completion.py -k test_e
@@ -140,4 +158,19 @@ docker compose -f docker-compose.yml -f compose.test.yml exec -T app python -m p
 docker compose -f docker-compose.yml -f compose.test.yml down
 ```
 
-Запускайте проверки после старта API. Для отдельной проверки B01–B03 замените `tests` в команде pytest на `tests/test_catalog.py`, для C01–C03 — на `tests/test_ration.py`. Проверки D01–D05 находятся в `tests/test_task.py`. При изменениях клиента Docker выполняет `npm run test -- --run` и `npm run build`. Для разработки в существующем виртуальном окружении зависимости можно обновить командой `.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt`. Сетевое имя БД `db` доступно внутри Compose.
+Для отдельной проверки A01–A07 замените `tests` в команде pytest на `tests/test_employee.py`, для B01–B03 — на `tests/test_catalog.py`, для C01–C03 — на `tests/test_ration.py`. При изменениях клиента Docker выполняет `npm run test -- --run --maxWorkers=2 --testTimeout=15000` и `npm run build`. Для полной переустановки зависимостей используйте `build --no-cache app` с тем же набором файлов Compose. Сетевое имя БД `db` доступно внутри Compose.
+
+## Итоговая проверка
+
+Чтобы пройти И6 на готовом примере, выполните [подготовку данных и восстановление](docs/BACKUP.md) в отдельном проекте на 8012 и 8013. Проверка не требует остановки стенда 8011. Для двух браузеров используйте отдельное окно PowerShell и свободный порт 8014. Тест создаёт уникальные записи на временном стенде и проходит UserFlow 1–6 и историю.
+
+```powershell
+$env:POSTGRES_PASSWORD = (New-Guid).ToString()
+$env:ZOO_TEST_PORT = '8014'
+docker compose -p zoo-f04 -f docker-compose.yml -f compose.test.yml up --build -d --wait --wait-timeout 120
+docker build -t zoo-i6-browsers ./checks
+docker run --rm --network zoo-f04_default --shm-size=1g zoo-i6-browsers
+docker compose -p zoo-f04 -f docker-compose.yml -f compose.test.yml down
+```
+
+Для просмотра снимков вместо `--rm` укажите `--name zoo-f04-browser`. После прогона создайте каталог командой `New-Item -ItemType Directory -Force ./backups`, скопируйте снимки командой `docker cp zoo-f04-browser:/shots ./backups/browser` и удалите завершённый контейнер командой `docker rm zoo-f04-browser`. Каталог `backups` исключён из Git.

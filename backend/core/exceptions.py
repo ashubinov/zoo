@@ -28,6 +28,8 @@ async def invalid_input(request, exc):
         message = "Укажите корректную дату"
     elif field == "planned_time":
         message = "Введите время в формате ЧЧ:ММ"
+    elif issue["type"] == "string_pattern_mismatch" and "\x00" in issue["input"]:
+        message = "Удалите нулевой символ из поля"
     elif field == "role" and issue["type"] == "literal_error":
         message = "Выберите роль"
     elif field.endswith(".quantity"):
