@@ -75,6 +75,7 @@ async def save(db: AsyncSession, data: TaskIn, task_id: int | None = None):
     if keeper.role != "keeper" or not keeper.is_active:
         raise HTTPException(422, {"field": "keeper_id", "message": "Выберите активного смотрителя"})
 
+    # При переносе задания или смене смотрителя сохраняем состав на момент назначения.
     if task.ration_id != data.ration_id or task.animal_id != data.animal_id:
         if not await repository.lock_ration(db, data.ration_id, animal.id):
             raise HTTPException(404, {"field": "ration_id", "message": "Рацион этого животного не найден"})

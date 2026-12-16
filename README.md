@@ -39,6 +39,32 @@ Invoke-RestMethod http://127.0.0.1:8010/api/health
 3. Выйдите и войдите как назначенный смотритель. На той же дате откройте задание, проверьте вольер и состав. Подтвердите кормление с комментарием.
 4. Войдите повторно. Проверьте статус «Выполнено» и комментарий в истории животного. Под зоотехником убедитесь, что выполненное задание видно в общем графике и его нельзя изменить.
 
+### Резервное копирование и восстановление
+
+При запущенном контейнере `db` сохраните копию основной базы `zoo` в папку `backups`. Останавливать приложение не нужно.
+
+```powershell
+New-Item -ItemType Directory -Force ./backups | Out-Null
+$file = "zoo-$(Get-Date -Format 'yyyyMMdd-HHmmss').dump"
+docker compose exec -T db pg_dump -U zoo -d zoo -Fc -f "/tmp/$file"
+if ($LASTEXITCODE) { throw 'Не удалось создать архив' }
+docker compose cp "db:/tmp/$file" "./backups/$file"
+```
+
+Для проверки восстановите архив в отдельную базу `zoo_restore`. Основная база останется без изменений. Для более ранней копии укажите в `$file` имя нужного файла из `backups`.
+
+```powershell
+docker compose cp "./backups/$file" "db:/tmp/check-$file"
+if ($LASTEXITCODE) { throw 'Не удалось скопировать архив' }
+docker compose exec -T db createdb -U zoo -T template0 zoo_restore
+if ($LASTEXITCODE) { throw 'Не удалось создать zoo_restore. Проверьте, не существует ли она уже' }
+docker compose exec -T db pg_restore -U zoo -d zoo_restore --single-transaction "/tmp/check-$file"
+if ($LASTEXITCODE) { throw 'Не удалось восстановить базу' }
+docker compose exec -T db psql -U zoo -d zoo_restore -c "\dt"
+```
+
+Последняя команда выводит список восстановленных таблиц.
+
 ### Автоматические проверки
 
 Используйте свободный порт 8026 и отдельное окно PowerShell. Тестовый проект работает с временной базой `zoo_test`. Последняя команда удаляет стенд вместе с тестовыми данными.

@@ -37,6 +37,7 @@ export default function MyTasks() {
     } catch (error) {
       if ([403, 404, 409].includes(error.status)) {
         setNotice(error.status === 409 ? "Кормление уже выполнено" : "Назначение изменилось. Проверьте список заданий.");
+        // Пока форма была открыта, задание могли переназначить или выполнить в другом окне.
         setRevision(n => n + 1);
       } else {
         setNotice("Не удалось сохранить отметку");

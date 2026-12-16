@@ -40,6 +40,7 @@ async def save(db, data: EmployeeCreate | EmployeeEdit, employee_id: int | None 
 
 async def deactivate(db, employee_id: int):
     keeper = await get_keeper(db, employee_id)
+    # Отключение и отзыв всех сеансов должны сохраниться одной транзакцией.
     keeper.is_active = False
     await revoke_all(db, employee_id)
     await db.commit()

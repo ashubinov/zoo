@@ -51,6 +51,7 @@ async def history(db: AsyncSession, animal_id: int, employee: Employee):
         .where(Task.animal_id == animal_id)
         .order_by(Completion.completed_at.desc(), Completion.task_id.desc())
     )
+    # Для истории важен фактический исполнитель, поэтому фильтруем по отметке.
     if employee.role != "zootechnician":
         query = query.where(Completion.performer_id == employee.id)
     return await db.execute(query)
